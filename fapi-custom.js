@@ -2,7 +2,7 @@
   Custom JS for FAPI order form.
 
   Target form:
-  https://form.fapi.cz/?id=2bf5428f-0a21-4eeb-be54-bfb85522da14
+  https://form.fapi.cz/?id=e76866f2-632f-4687-b374-c4afed5b5eba
 
   The FAPI form is rendered dynamically.
   Future DOM changes should wait until the form exists.
