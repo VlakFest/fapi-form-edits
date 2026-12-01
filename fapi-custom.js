@@ -396,7 +396,7 @@
 
     const studentSuffix = "(se studentskou slevou)";
     const waitingPrefix = /^cekam,\s*jestli se uvolni\b\s*(?:[-:]\s*)?/u;
-    const noticeText = "Na místa uvolněná v rámci waiting listu se nevztahuje případná studentská sleva.";
+    const noticeText = "ℹ️ Na místa uvolněná v rámci waiting listu se nevztahuje případná studentská sleva.";
     const groups = wrapper.querySelectorAll(".fapi-form-items");
 
     groups.forEach((group) => {

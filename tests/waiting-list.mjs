@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 
-export const notice = "Na místa uvolněná v rámci waiting listu se nevztahuje případná studentská sleva.";
+export const notice = "ℹ️ Na místa uvolněná v rámci waiting listu se nevztahuje případná studentská sleva.";
 export const cases = [
   ["Výprava - lehátko v kupé pro 6 (se studentskou slevou)", "Čekám, jestli se uvolní - lehátko v kupé pro 6", true],
   ["Jiná výprava - lůžko v kupé pro 3 (se studentskou slevou)", "Čekám, jestli se uvolní - lůžko v kupé pro 3", true],
