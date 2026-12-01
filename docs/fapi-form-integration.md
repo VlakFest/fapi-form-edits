@@ -156,6 +156,21 @@ FAPI. On each new page load, the shared balance starts from the current
 availability of the non-student individual-place product. FAPI remains
 authoritative when the order is submitted.
 
+## Waiting-list student-discount notice
+
+Waiting-list rows starting with `Čekám, jestli se uvolní` receive an italic note
+using the same classes and placement as native product descriptions:
+`Na místa uvolněná v rámci waiting listu se nevztahuje případná studentská sleva.`
+The note appears only if the same form contains a product with
+`(se studentskou slevou)` and the matching complete product name. Matching ignores
+the trip prefix before ` - `, letter case, accents, and dash variants. It supports
+arbitrary product types, not only individual beds or couchettes. Different
+compartment sizes and whole-compartment products do not match individual places.
+Existing descriptions are preserved. The note updates when FAPI adds, removes,
+or renames product rows, without duplicating it or changing form controls.
+Run `npm run test:waiting-list` to check pairing, form isolation, dynamic updates
+and retained controls/focus in Chromium at 390px and 1280px.
+
 ## Test page
 
 This repository includes a simple `index.html` page for testing the embedded FAPI form together with:

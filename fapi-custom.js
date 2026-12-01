@@ -388,6 +388,51 @@
     return null;
   }
 
+  function enhanceWaitingListNotes() {
+    const wrapper = document.querySelector(wrapperSelector);
+    if (!wrapper) {
+      return false;
+    }
+
+    const studentSuffix = "(se studentskou slevou)";
+    const waitingPrefix = /^cekam,\s*jestli se uvolni\b\s*(?:[-:]\s*)?/u;
+    const noticeText = "Na místa uvolněná v rámci waiting listu se nevztahuje případná studentská sleva.";
+    const groups = wrapper.querySelectorAll(".fapi-form-items");
+
+    groups.forEach((group) => {
+      const products = Array.from(group.querySelectorAll(".fapi-form-item"), (item) => ({
+        item,
+        name: normalizeSearchText(item.querySelector("label")?.textContent || "")
+          .replace(/[–—−]/gu, "-"),
+      }));
+      const studentProducts = products
+        .filter(({ name }) => name.includes(studentSuffix) && !waitingPrefix.test(name))
+        .map(({ name }) => normalizeText(name.replace(studentSuffix, "")));
+
+      products.forEach(({ item, name }) => {
+        const product = waitingPrefix.test(name) ? name.replace(waitingPrefix, "").trim() : "";
+        const matches = product && studentProducts.some((student) =>
+          student === product || student.endsWith(` - ${product}`)
+        );
+        let note = item.querySelector(":scope > .vf-waiting-list-student-note");
+        if (!matches) {
+          note?.remove();
+          return;
+        }
+        if (!note) {
+          note = document.createElement("div");
+          note.className = "f-w-full f-text-sm f-text-gray-600 f-mt-1 vf-waiting-list-student-note";
+          const text = document.createElement("em");
+          text.textContent = noticeText;
+          note.append(text);
+          item.append(note);
+        }
+      });
+    });
+
+    return Boolean(groups.length);
+  }
+
   function getPlaceUnit(count) {
     if (count === 1) {
       return "místo";
@@ -1394,6 +1439,7 @@
 
     const discountSavingsObserver = new MutationObserver(() => {
       enhanceDiscountSavings();
+      enhanceWaitingListNotes();
     });
 
     discountSavingsObserver.observe(wrapper, {
@@ -1409,6 +1455,7 @@
   function initPassengerFields() {
     const runEnhancements = () => [
       removeRemainingAvailabilityUnit,
+      enhanceWaitingListNotes,
       enhanceDiscountSavings,
       enhanceCurrencySelector,
       enhancePassengerFields,
