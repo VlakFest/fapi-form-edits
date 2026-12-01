@@ -73,6 +73,20 @@ export async function verify(page, source) {
   await page.waitForFunction(() => !document.querySelector(".vf-waiting-list-student-note"));
   await page.evaluate(() => document.querySelector(".fapi-form-items").insertAdjacentHTML("beforeend", '<div class="fapi-form-item"><label>Nová výprava - lehátko v kupé pro 6 (se studentskou slevou)</label></div>'));
   await page.waitForFunction(() => document.querySelector(".vf-waiting-list-student-note"));
+
+  // Sold-out student products still qualify; FAPI wraps their names in a span.
+  await page.setContent(fixture(cases[0][0], cases[0][1]));
+  await page.evaluate(() => {
+    const label = document.querySelector("#student label");
+    const name = document.createElement("span");
+    name.className = "f-inline f-line-through";
+    name.textContent = label.textContent;
+    label.replaceChildren(name);
+    document.getElementById("student-choice").disabled = true;
+    document.querySelector("#student input[type=number]").disabled = true;
+  });
+  await page.addScriptTag({ content: source });
+  assert.equal(await page.evaluate(() => document.querySelector("#waiting .vf-waiting-list-student-note")?.textContent), notice);
   return cases.length;
 }
 
