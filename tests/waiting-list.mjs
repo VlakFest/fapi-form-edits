@@ -35,7 +35,8 @@ export async function verify(page, source) {
     await page.addScriptTag({ content: source });
     const result = await page.evaluate(() => ({
       notes: document.querySelectorAll(".vf-waiting-list-student-note").length,
-      text: document.querySelector("#waiting .vf-waiting-list-student-note em")?.textContent,
+      text: document.querySelector("#waiting .vf-waiting-list-student-note")?.textContent,
+      italicText: document.querySelector("#waiting .vf-waiting-list-student-note em")?.textContent,
       nativeDescription: document.querySelector("#waiting-description").textContent,
       classes: document.querySelector("#waiting .vf-waiting-list-student-note")?.className,
       studentNote: Boolean(document.querySelector("#student .vf-waiting-list-student-note")),
@@ -45,6 +46,7 @@ export async function verify(page, source) {
     assert.equal(result.studentNote, false);
     if (expected) {
       assert.equal(result.text, notice);
+      assert.equal(result.italicText, notice.replace("ℹ️ ", ""));
       assert.match(result.classes, /f-w-full f-text-sm/);
     }
   }

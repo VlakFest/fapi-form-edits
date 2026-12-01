@@ -396,7 +396,7 @@
 
     const studentSuffix = "(se studentskou slevou)";
     const waitingPrefix = /^cekam,\s*jestli se uvolni\b\s*(?:[-:]\s*)?/u;
-    const noticeText = "ℹ️ Na místa uvolněná v rámci waiting listu se nevztahuje případná studentská sleva.";
+    const noticeText = "Na místa uvolněná v rámci waiting listu se nevztahuje případná studentská sleva.";
     const groups = wrapper.querySelectorAll(".fapi-form-items");
 
     groups.forEach((group) => {
@@ -424,7 +424,7 @@
           note.className = "f-w-full f-text-sm f-text-gray-600 f-mt-1 vf-waiting-list-student-note";
           const text = document.createElement("em");
           text.textContent = noticeText;
-          note.append(text);
+          note.append("ℹ️ ", text);
           item.append(note);
         }
       });

@@ -158,9 +158,10 @@ authoritative when the order is submitted.
 
 ## Waiting-list student-discount notice
 
-Waiting-list rows starting with `Čekám, jestli se uvolní` receive an italic note
+Waiting-list rows starting with `Čekám, jestli se uvolní` receive a note
 using the same classes and placement as native product descriptions:
 `ℹ️ Na místa uvolněná v rámci waiting listu se nevztahuje případná studentská sleva.`
+Only the sentence is italic; the leading ℹ️ remains outside the italic element.
 The note appears only if the same form contains a product with
 `(se studentskou slevou)` and the matching complete product name. Matching ignores
 the trip prefix before ` - `, letter case, accents, and dash variants. It supports
