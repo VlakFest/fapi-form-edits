@@ -37,6 +37,8 @@ try {
   await page.addScriptTag({ content: instrumented });
 
   const cases = [
+    ["Vánoční lokálka Praha 3.12. 2026", 30, "Zbývá 30 míst", false],
+    ["VÁNOČNÍ LOKÁLKA BRNO 11.12. 2026", 31, "Zbývá 31 míst", true],
     ["Výprava - lehátko v kupé pro 6", 1, "Zbývá 1 místo", false],
     ["Výprava - lehátko v kupé pro 6", 2, "Zbývají 2 místa", false],
     ["Výprava - lehátko v kupé pro 6", 3, "Zbývají 3 místa", false],
@@ -157,6 +159,8 @@ try {
       ${productRow({ id: "four-bed-compartment", name: "Výprava - celé lůžkové kupé pro 4", remaining: 8 })}
       ${productRow({ id: "plackart", name: "Výprava - lehátko v plackartu", remaining: 7 })}
       ${productRow({ id: "plackart-student", name: "Výprava - lehátko v plackartu (se studentskou slevou)", remaining: 20 })}
+      ${productRow({ id: "local-prague", name: "Vánoční lokálka Praha 3.12. 2026", remaining: 43 })}
+      ${productRow({ id: "local-brno", name: "Vánoční lokálka Brno 11.12. 2026", remaining: 1 })}
     </div></div>
   </body></html>`);
   await page.addStyleTag({ content: styles.replace(/^@import.*;\r?$/m, "") });
@@ -224,6 +228,59 @@ try {
       };
     }, { id, value });
   }
+
+  async function localTrainState() {
+    return page.evaluate(() => Object.fromEntries(
+      ["local-prague", "local-brno"].map((id) => {
+        const row = document.getElementById(id);
+        const availability = row.querySelector(".availability");
+        const input = row.querySelector("input[type='number']");
+        return [id, {
+          text: availability.textContent,
+          hidden: availability.hidden,
+          maximum: input.max,
+          quantity: input.value,
+        }];
+      }),
+    ));
+  }
+
+  const initialLocalTrains = await localTrainState();
+  assert.deepEqual(initialLocalTrains, {
+    "local-prague": { text: "Zbývá 43 míst", hidden: true, maximum: "43", quantity: "0" },
+    "local-brno": { text: "Zbývá 1 místo", hidden: false, maximum: "1", quantity: "0" },
+  });
+
+  // Brno must keep its own limit even when Prague has more available places.
+  assert.deepEqual(await enterQuantity("local-brno", 2), {
+    value: "1",
+    message: "Maximální dostupné množství je 1.",
+  });
+  let localTrains = await localTrainState();
+  assert.deepEqual(localTrains["local-prague"], initialLocalTrains["local-prague"]);
+  assert.deepEqual(localTrains["local-brno"], {
+    text: "Zbývá 0 míst", hidden: false, maximum: "1", quantity: "1",
+  });
+  await enterQuantity("local-brno", 0);
+  assert.deepEqual(await localTrainState(), initialLocalTrains);
+
+  // Crossing Prague's threshold must not change Brno's balance or maximum.
+  await enterQuantity("local-prague", 13);
+  localTrains = await localTrainState();
+  assert.deepEqual(localTrains["local-prague"], {
+    text: "Zbývá 30 míst", hidden: false, maximum: "43", quantity: "13",
+  });
+  assert.deepEqual(localTrains["local-brno"], initialLocalTrains["local-brno"]);
+  await enterQuantity("local-prague", 12);
+  localTrains = await localTrainState();
+  assert.equal(localTrains["local-prague"].text, "Zbývá 31 míst");
+  assert.equal(localTrains["local-prague"].hidden, true);
+  await enterQuantity("local-prague", 0);
+  assert.deepEqual(await localTrainState(), initialLocalTrains);
+
+  await page.locator("#local-brno").evaluate((row) => row.parentElement.prepend(row));
+  await page.evaluate(() => window.__updateAvailability());
+  assert.deepEqual(await localTrainState(), initialLocalTrains);
 
   await enterQuantity("couchette-student", 2);
   let sharedState = await page.evaluate(() => ({
@@ -319,7 +376,14 @@ try {
   await enterQuantity("couchette", 0);
   assert.equal(await page.locator("#couchette-compartment .vf-capacity-message").isVisible(), false);
 
-  console.log(`Availability: ${cases.length + 20} formatting, pooling, clamping and coefficient cases passed`);
+  await page.locator("#local-brno .plus").dispatchEvent("click");
+  await page.locator("#local-brno .plus").dispatchEvent("click");
+  assert.equal(await page.locator("#local-brno input[type='number']").inputValue(), "1");
+  assert.deepEqual((await localTrainState())["local-prague"], initialLocalTrains["local-prague"]);
+  await enterQuantity("local-brno", 0);
+  assert.deepEqual(await localTrainState(), initialLocalTrains);
+
+  console.log(`Availability: ${cases.length + 20} formatting, pooling, clamping and coefficient cases passed; independent local trains, row order and 30/31 threshold verified`);
 } finally {
   await browser.close();
 }

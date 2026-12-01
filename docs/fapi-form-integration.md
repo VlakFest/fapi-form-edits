@@ -111,8 +111,12 @@ Whole compartments consume the corresponding number of individual places:
 The number displayed for a whole compartment is
 `floor(remaining individual places / compartment size)`. Open-plan couchettes
 (`plackart`) have no whole-compartment row and use a separate pool.
-Products whose names contain `lokálka` (case-insensitive) use another separate
-individual-place pool, with the same remaining-count and quantity behavior.
+Each product whose name contains `lokálka` (case-insensitive) has its own
+individual-place pool, initialized from that product's FAPI availability.
+Selecting places for one local train never changes another local train's
+remaining count or quantity maximum. The display threshold remains 30 places:
+for example, Prague with 43 places hides the count while Brno with 1 place shows
+`Zbývá 1 místo`.
 
 Every quantity input receives a dynamic maximum based on the other selections
 in its pool. The plus control is blocked at that maximum. If a manually entered

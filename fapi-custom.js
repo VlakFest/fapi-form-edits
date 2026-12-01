@@ -507,7 +507,7 @@
         group,
         input,
         isCompartment,
-        isMain: type === rule.individualType && !isStudentVariant(item),
+        isMain: type === rule.individualType && (type === "localTrain" || !isStudentVariant(item)),
         item,
         nativeAvailability: Number(availability.dataset.vfNativeAvailability),
         rule,
@@ -566,11 +566,20 @@
     }
 
     const capacityEntries = getCapacityEntries(availabilityElements);
+    const capacityPools = new Map();
+
+    capacityEntries.forEach((entry) => {
+      // Separate local-train products represent independent trips.
+      const pool = entry.type === "localTrain" ? entry.item : entry.group;
+      if (!capacityPools.has(pool)) {
+        capacityPools.set(pool, []);
+      }
+      capacityPools.get(pool).push(entry);
+    });
 
     wrapper.dataset.vfCapacitySync = "true";
 
-    Object.keys(sharedCapacityRules).forEach((group) => {
-      const entries = capacityEntries.filter((entry) => entry.group === group);
+    capacityPools.forEach((entries) => {
       const mainEntry = entries.find((entry) => entry.isMain);
 
       if (!mainEntry || !Number.isFinite(mainEntry.nativeAvailability)) {
